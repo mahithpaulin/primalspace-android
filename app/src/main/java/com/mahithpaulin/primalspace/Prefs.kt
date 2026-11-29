@@ -305,6 +305,30 @@ class Prefs(context: Context) {
     val inboxVersion: Long
         get() = prefs.getLong("inbox_version", 0L)
 
+    var workerBeatAt: Long
+        get() = prefs.getLong("worker_beat_at", 0L)
+        set(value) = prefs.edit().putLong("worker_beat_at", value).apply()
+
+    var workerStartedAt: Long
+        get() = prefs.getLong("worker_started_at", 0L)
+        set(value) = prefs.edit().putLong("worker_started_at", value).apply()
+
+    var workerRestarts: Int
+        get() = prefs.getInt("worker_restarts", 0)
+        set(value) = prefs.edit().putInt("worker_restarts", value).apply()
+
+    var workerRestartReason: String
+        get() = prefs.getString("worker_restart_reason", "")!!
+        set(value) = prefs.edit().putString("worker_restart_reason", value.take(120)).apply()
+
+    var supportedWorkloads: String
+        get() = prefs.getString("supported_workloads", "http,shell")!!
+        set(value) = prefs.edit().putString("supported_workloads", value).apply()
+
+    fun workloads(): List<String> {
+        return supportedWorkloads.split(",").map { it.trim() }.filter { it.isNotBlank() }
+    }
+
     fun inbox(): JSONArray {
         return try {
             JSONArray(prefs.getString("inbox", "[]"))

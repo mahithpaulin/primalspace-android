@@ -679,6 +679,18 @@
                     android:textSize="12sp" />
 
                 <Button
+                    android:id="@+id/compute_restart"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_button"
+                    android:backgroundTint="#143039"
+                    android:text="Restart worker"
+                    android:textAllCaps="false"
+                    android:textColor="@color/compute_teal"
+                    android:textSize="12sp" />
+
+                <Button
                     android:id="@+id/compute_background"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"

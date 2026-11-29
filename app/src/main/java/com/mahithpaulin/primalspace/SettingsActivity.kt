@@ -79,10 +79,11 @@ class SettingsActivity : AppCompatActivity() {
         summary.text = if (prefs.isRegistered()) {
             String.format(
                 java.util.Locale.US,
-                "Connected · mode %s · balance %.3f CU · earned %.3f CU",
+                "Connected · mode %s · balance %.3f CU · earned %.3f CU · worker %s",
                 prefs.computeMode,
                 prefs.walletBalance,
                 prefs.walletEarned,
+                WorkerWatchdog.state(prefs),
             )
         } else {
             "Not connected. Enter the operator key and reconnect."

@@ -13,7 +13,17 @@ class PrimalClient(
     private val prefs: Prefs,
 ) {
     private val base = serverUrl.trimEnd('/')
-    private val workloads = org.json.JSONArray().put("http").put("shell")
+
+    private fun workloads(): org.json.JSONArray {
+        val array = org.json.JSONArray()
+        for (workload in prefs.workloads()) {
+            array.put(workload)
+        }
+        if (array.length() == 0) {
+            array.put("http").put("shell")
+        }
+        return array
+    }
 
     fun enroll(enrollmentKey: String): Pair<String, String> {
         val device = JSONObject()
@@ -68,8 +78,8 @@ class PrimalClient(
             .put("device_id", prefs.deviceId)
             .put("metrics", metrics)
             .put("worker", worker)
-            .put("cli_version", "android-1.11.0")
-            .put("workloads", workloads)
+            .put("cli_version", "android-1.12.0")
+            .put("workloads", workloads())
             .put("credits", creditsPayload())
             .put("lending", JSONObject()
                 .put("enabled", prefs.lendingEnabled)
@@ -132,7 +142,7 @@ class PrimalClient(
         val body = JSONObject()
             .put("device_id", prefs.deviceId)
             .put("compute_enabled", computeEnabled)
-            .put("workloads", workloads)
+            .put("workloads", workloads())
         val response = post("/api/v1/tasks/claim", body, prefs.token)
         return response.optJSONObject("task")
     }

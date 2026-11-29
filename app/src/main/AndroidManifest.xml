@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application android:theme="@style/AppTheme" android:label="PrimalSpace" android:allowBackup="false" android:supportsRtl="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -20,5 +21,12 @@
         <activity android:name=".AgentActivity" android:exported="false" />
         <service android:name=".WorkerService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".AgentService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <receiver android:name=".WorkerWatchdogReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.mahithpaulin.primalspace.WATCHDOG_CHECK" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

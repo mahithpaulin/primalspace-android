@@ -100,6 +100,7 @@ class ComputeActivity : AppCompatActivity() {
         modeLend.setOnClickListener { setMode("lend") }
         findViewById<Button>(R.id.compute_save).setOnClickListener { savePlan() }
         findViewById<Button>(R.id.compute_refresh).setOnClickListener { refreshFromServer(true) }
+        findViewById<Button>(R.id.compute_restart).setOnClickListener { restartWorker() }
         findViewById<Button>(R.id.compute_background).setOnClickListener { openBackgroundSettings() }
         autoLend.setOnCheckedChangeListener { _, checked -> prefs.autoLendOnStart = checked }
 
@@ -124,6 +125,9 @@ class ComputeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (prefs.isRegistered()) {
+            WorkerWatchdog.ensureRunning(this, "compute page")
+        }
         update()
         refreshFromServer(false)
     }
@@ -223,6 +227,9 @@ class ComputeActivity : AppCompatActivity() {
             toggle.text = "Pause compute"
             toggle.isEnabled = true
         }
+        if (prefs.computeEnabled) {
+            statusDetail.text = statusDetail.text.toString() + " · " + workerSummary()
+        }
 
         val hourAllowance = prefs.lendMinutesPerHour.coerceAtLeast(1)
         val hourValue = prefs.creditMinutesUsed.coerceIn(0.0, hourAllowance.toDouble())
@@ -302,7 +309,39 @@ class ComputeActivity : AppCompatActivity() {
 
     private fun startWorker() {
         if (!prefs.isRegistered()) return
+        if (WorkerWatchdog.isAlive(prefs)) return
         ContextCompat.startForegroundService(this, Intent(this, WorkerService::class.java))
+    }
+
+    private fun workerSummary(): String {
+        return when (WorkerWatchdog.state(prefs)) {
+            "running" -> if (prefs.workerRestarts > 0) {
+                "worker running · auto-restarted ${prefs.workerRestarts}×"
+            } else {
+                "worker running"
+            }
+            "stopped" -> "worker stopped · restarting"
+            else -> "compute off"
+        }
+    }
+
+    private fun restartWorker() {
+        if (!prefs.isRegistered()) {
+            Toast.makeText(this, "Connect this device from Home first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        stopService(Intent(this, WorkerService::class.java))
+        prefs.workerBeatAt = 0L
+        prefs.computeEnabled = true
+        if (prefs.computeMode == "off") prefs.computeMode = "ondemand"
+        if (prefs.computeMode == "lend") prefs.lendingEnabled = true
+        val started = WorkerWatchdog.start(this, "manual restart")
+        Toast.makeText(
+            this,
+            if (started) "Worker restarted" else "Could not restart worker",
+            Toast.LENGTH_SHORT,
+        ).show()
+        update()
     }
 
     private fun stopWorker() {

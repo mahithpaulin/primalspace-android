@@ -81,6 +81,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (prefs.isRegistered()) {
+            WorkerWatchdog.ensureRunning(this, "app resumed")
+        }
         updateStatus()
     }
 
@@ -177,6 +180,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startWorker() {
         if (!prefs.isRegistered()) return
+        if (WorkerWatchdog.isAlive(prefs)) return
         ContextCompat.startForegroundService(this, Intent(this, WorkerService::class.java))
     }
 
@@ -223,8 +227,15 @@ class MainActivity : AppCompatActivity() {
         } else {
             "never"
         }
+        val workerState = WorkerWatchdog.state(prefs)
+        val restartNote = when (workerState) {
+            "stopped" -> " · worker stopped, restarting"
+            "running" -> if (prefs.workerRestarts > 0) " · auto-restarted ${prefs.workerRestarts}×" else " · worker running"
+            else -> ""
+        }
         detail.text = "Last sync $stamp · mode ${prefs.computeMode}" +
-            if (prefs.lastError.isNotBlank()) " · ${prefs.lastError}" else ""
+            (if (prefs.lastError.isNotBlank()) " · ${prefs.lastError}" else "") +
+            restartNote
         homeBalance.text = String.format(Locale.US, "%.3f CU", prefs.walletBalance)
         homeEarned.text = String.format(Locale.US, "%.3f CU", prefs.walletEarned)
         credits.text = String.format(

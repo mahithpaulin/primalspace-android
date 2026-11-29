@@ -37,6 +37,11 @@ class WorkerService : android.app.Service() {
             Notifications.build(this, "PrimalSpace", "Starting worker…"),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
+        val prefs = Prefs(this)
+        prefs.workerStartedAt = System.currentTimeMillis()
+        prefs.workerBeatAt = System.currentTimeMillis()
+        prefs.supportedWorkloads = PythonWorkload.detect().joinToString(",")
+        WorkerWatchdog.schedule(this)
         job = scope.launch { runLoop() }
     }
 
@@ -51,6 +56,7 @@ class WorkerService : android.app.Service() {
     override fun onDestroy() {
         job?.cancel()
         scope.coroutineContext[Job]?.cancel()
+        Prefs(this).workerBeatAt = 0L
         try {
             wakeLock?.takeIf { it.isHeld }?.release()
         } catch (_: Exception) {
@@ -64,7 +70,9 @@ class WorkerService : android.app.Service() {
         val prefs = Prefs(this)
         val client = PrimalClient(this, BuildConfig.PRIMAL_SERVER_URL, prefs)
         while (scope.isActive) {
+            prefs.workerBeatAt = System.currentTimeMillis()
             try {
+                prefs.supportedWorkloads = PythonWorkload.detect().joinToString(",")
                 if (!prefs.isRegistered()) {
                     android.util.Log.i("PrimalSpace", "worker: enrolling")
                     client.enrollIfNeeded()
@@ -120,6 +128,11 @@ class WorkerService : android.app.Service() {
                     val value = when (workload) {
                         "http" -> HttpWorkload.execute(params)
                         "shell" -> ShellWorkload.execute(
+                            params,
+                            task.optJSONObject("resource_limits")?.optInt("max_seconds", 10) ?: 10,
+                            File(cacheDir, "workloads"),
+                        )
+                        "python" -> PythonWorkload.execute(
                             params,
                             task.optJSONObject("resource_limits")?.optInt("max_seconds", 10) ?: 10,
                             File(cacheDir, "workloads"),
