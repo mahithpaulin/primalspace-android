@@ -97,6 +97,14 @@ class Prefs(context: Context) {
         get() = prefs.getString("profile_avatar", "")!!
         set(value) = prefs.edit().putString("profile_avatar", value.take(8)).apply()
 
+    var citizenAddress: String
+        get() = prefs.getString("citizen_address", "")!!
+        set(value) = prefs.edit().putString("citizen_address", value.take(48)).apply()
+
+    var citizenState: String
+        get() = prefs.getString("citizen_state", "")!!
+        set(value) = prefs.edit().putString("citizen_state", value.take(24)).apply()
+
     var walletBalance: Double
         get() = prefs.getString("wallet_balance", "0.0")!!.toDoubleOrNull() ?: 0.0
         set(value) = prefs.edit().putString("wallet_balance", value.toString()).apply()

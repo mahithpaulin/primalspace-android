@@ -78,7 +78,7 @@ class PrimalClient(
             .put("device_id", prefs.deviceId)
             .put("metrics", metrics)
             .put("worker", worker)
-            .put("cli_version", "android-1.12.0")
+            .put("cli_version", "android-1.13.0")
             .put("workloads", workloads())
             .put("credits", creditsPayload())
             .put("lending", JSONObject()
@@ -113,6 +113,13 @@ class PrimalClient(
             prefs.lendCpuPct = cpu
             prefs.lendMinutesPerHour = minutes
             prefs.lendUnitsPerHour = units
+        }
+    }
+
+    fun applyCitizenship(response: JSONObject) {
+        response.optJSONObject("citizenship")?.let { citizenship ->
+            prefs.citizenAddress = citizenship.optString("address")
+            prefs.citizenState = citizenship.optString("state")
         }
     }
 

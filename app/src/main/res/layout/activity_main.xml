@@ -50,6 +50,15 @@
                         android:textColor="@color/primal_text"
                         android:textSize="25sp"
                         android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/home_address"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Not a citizen yet"
+                        android:textColor="@color/primal_muted"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView

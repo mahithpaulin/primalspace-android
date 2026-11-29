@@ -100,6 +100,7 @@ class WorkerService : android.app.Service() {
                     val heartbeat = client.heartbeat(true, "capped", null, "lending_hourly_limit")
                     client.applyLendingRequest(heartbeat)
                     client.applyServerWallet(heartbeat)
+                    client.applyCitizenship(heartbeat)
                     delay(5000)
                     continue
                 }
@@ -108,6 +109,7 @@ class WorkerService : android.app.Service() {
                     val heartbeat = client.heartbeat(true, "idle")
                     client.applyLendingRequest(heartbeat)
                     client.applyServerWallet(heartbeat)
+                    client.applyCitizenship(heartbeat)
                     android.util.Log.i("PrimalSpace", "worker: heartbeat ok")
                     prefs.lastError = ""
                     prefs.lastSyncAt = System.currentTimeMillis()
@@ -118,6 +120,7 @@ class WorkerService : android.app.Service() {
                 val heartbeat = client.heartbeat(true, "running", taskId)
                 client.applyLendingRequest(heartbeat)
                 client.applyServerWallet(heartbeat)
+                client.applyCitizenship(heartbeat)
                 val executing = client.markExecuting(taskId).optJSONObject("task")
                 if (executing?.optString("status") != "executing") continue
                 val workload = task.optString("workload")

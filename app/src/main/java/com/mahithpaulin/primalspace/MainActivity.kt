@@ -31,6 +31,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeEarned: TextView
     private lateinit var homeAvatar: TextView
     private lateinit var homeGreeting: TextView
+    private lateinit var homeAddress: TextView
     private lateinit var connectCard: android.view.View
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
@@ -53,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         homeEarned = findViewById(R.id.home_earned)
         homeAvatar = findViewById(R.id.home_avatar)
         homeGreeting = findViewById(R.id.home_greeting)
+        homeAddress = findViewById(R.id.home_address)
         connectCard = findViewById(R.id.connect_card)
 
         connect.setOnClickListener { connectDevice() }
@@ -135,6 +137,7 @@ class MainActivity : AppCompatActivity() {
                 val heartbeat = client.heartbeat(prefs.computeEnabled, "idle")
                 client.applyLendingRequest(heartbeat)
                 client.applyServerWallet(heartbeat)
+                client.applyCitizenship(heartbeat)
                 prefs.lastSyncAt = System.currentTimeMillis()
                 runOnUiThread {
                     status.text = "Connected"
@@ -164,6 +167,7 @@ class MainActivity : AppCompatActivity() {
                 val heartbeat = client.heartbeat(prefs.computeEnabled, "idle")
                 client.applyLendingRequest(heartbeat)
                 client.applyServerWallet(heartbeat)
+                client.applyCitizenship(heartbeat)
                 prefs.lastError = ""
                 prefs.lastSyncAt = System.currentTimeMillis()
                 runOnUiThread { updateStatus() }
@@ -193,6 +197,11 @@ class MainActivity : AppCompatActivity() {
             "Your node, in the wild."
         } else {
             "Welcome back, ${prefs.profileName}."
+        }
+        homeAddress.text = when {
+            prefs.citizenAddress.isNotBlank() -> "Citizen ${prefs.citizenAddress}"
+            prefs.citizenState.isNotBlank() -> "Citizenship ${prefs.citizenState} · accept the charter in City hall"
+            else -> "Not a citizen yet"
         }
         if (!prefs.isRegistered()) {
             connectCard.visibility = android.view.View.VISIBLE
