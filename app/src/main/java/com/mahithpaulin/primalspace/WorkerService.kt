@@ -146,7 +146,7 @@ class WorkerService : android.app.Service() {
                         .put("worker_cpu_pct_avg", cpuPct.coerceIn(0.0, 100.0))
                         .put("cpu_load_pct", 0.0)
                     client.submitResult(taskId, "completed", value, null, elapsed, metrics)
-                    accrueUnits(prefs, elapsed, cpuUsed)
+                    consumeAllowance(prefs, elapsed)
                 } catch (error: Exception) {
                     val elapsed = System.currentTimeMillis() - started
                     val metrics = JSONObject()
@@ -185,24 +185,6 @@ class WorkerService : android.app.Service() {
         val window = System.currentTimeMillis() - (System.currentTimeMillis() % 3600000L)
         if (prefs.creditWindowStart != window) return false
         return prefs.creditMinutesUsed >= prefs.lendMinutesPerHour
-    }
-
-    private fun accrueUnits(prefs: Prefs, durationMs: Long, cpuMs: Double) {
-        if (!prefs.lendingEnabled) return
-        val minutes = durationMs / 60000.0
-        consumeAllowance(prefs, durationMs)
-        val wallSeconds = durationMs / 1000.0
-        val cpuRatio = if (wallSeconds > 0) (cpuMs / 1000.0 / wallSeconds).coerceIn(0.0, 1.0) else 0.0
-        val promisedCpu = prefs.lendCpuPct.coerceIn(1, 100) / 100.0
-        val cpuFactor = (cpuRatio / promisedCpu).coerceIn(0.0, 1.0)
-        val earned = (durationMs / 3600000.0) * prefs.lendUnitsPerHour * cpuFactor
-        if (earned > 0.0) {
-            prefs.creditUnits = prefs.creditUnits + earned
-            prefs.creditTotalUnits = prefs.creditTotalUnits + earned
-            prefs.walletBalance = prefs.walletBalance + earned
-            prefs.walletEarned = prefs.walletEarned + earned
-            android.util.Log.i("PrimalSpace", "earned " + earned + " CU (cpu " + cpuRatio + ", balance " + prefs.walletBalance + ")")
-        }
     }
 
     private fun consumeAllowance(prefs: Prefs, durationMs: Long) {

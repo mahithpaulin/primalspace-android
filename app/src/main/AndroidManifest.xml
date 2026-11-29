@@ -19,6 +19,7 @@
         <activity android:name=".ComputeActivity" android:exported="false" />
         <activity android:name=".JobsActivity" android:exported="false" />
         <activity android:name=".AgentActivity" android:exported="false" />
+        <activity android:name=".CityActivity" android:exported="false" />
         <service android:name=".WorkerService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".AgentService" android:exported="false" android:foregroundServiceType="dataSync" />
         <receiver android:name=".WorkerWatchdogReceiver" android:exported="false">

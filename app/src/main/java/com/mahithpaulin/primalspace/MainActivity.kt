@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.home_compute).setOnClickListener { open(ComputeActivity::class.java) }
         findViewById<android.view.View>(R.id.home_messages).setOnClickListener { open(MessagesActivity::class.java) }
         findViewById<android.view.View>(R.id.home_work).setOnClickListener { open(JobsActivity::class.java) }
+        findViewById<android.view.View>(R.id.home_city).setOnClickListener { open(CityActivity::class.java) }
         findViewById<android.view.View>(R.id.home_agent).setOnClickListener { open(AgentActivity::class.java) }
         AppNavigation.bind(this, "MainActivity")
 

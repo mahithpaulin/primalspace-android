@@ -22,6 +22,7 @@ object AppNavigation {
         Destination(R.id.nav_compute, R.id.nav_compute_icon, R.id.nav_compute_label, ComputeActivity::class.java, Color.rgb(95, 227, 192)),
         Destination(R.id.nav_work, R.id.nav_work_icon, R.id.nav_work_label, JobsActivity::class.java, Color.rgb(255, 184, 107)),
         Destination(R.id.nav_messages, R.id.nav_messages_icon, R.id.nav_messages_label, MessagesActivity::class.java, Color.rgb(37, 211, 102)),
+        Destination(R.id.nav_city, R.id.nav_city_icon, R.id.nav_city_label, CityActivity::class.java, Color.rgb(255, 184, 107)),
         Destination(R.id.nav_agent, R.id.nav_agent_icon, R.id.nav_agent_label, AgentActivity::class.java, Color.rgb(182, 156, 255)),
         Destination(R.id.nav_settings, R.id.nav_settings_icon, R.id.nav_settings_label, SettingsActivity::class.java, Color.rgb(170, 182, 194)),
     )

@@ -217,6 +217,56 @@ class PrimalClient(
         return post("/api/v1/messages", payload, prefs.token)
     }
 
+    fun charter(): JSONObject {
+        return get("/api/v1/charter", prefs.token)
+    }
+
+    fun citizenship(): JSONObject {
+        val path = "/api/v1/citizenship?device_id=${encode(prefs.deviceId)}"
+        return get(path, prefs.token)
+    }
+
+    fun applyCitizenship(termsVersion: String): JSONObject {
+        val body = JSONObject()
+            .put("device_id", prefs.deviceId)
+            .put("terms_version", termsVersion)
+            .put("accepted", true)
+        return post("/api/v1/citizenship", body, prefs.token)
+    }
+
+    fun benefits(): JSONObject {
+        val path = "/api/v1/benefits?device_id=${encode(prefs.deviceId)}"
+        return get(path, prefs.token)
+    }
+
+    fun redeemBenefit(benefitId: String): JSONObject {
+        val body = JSONObject()
+            .put("device_id", prefs.deviceId)
+            .put("benefit_id", benefitId)
+        return post("/api/v1/benefits", body, prefs.token)
+    }
+
+    fun neighbourhood(limit: Int = 30): JSONObject {
+        val path = "/api/v1/neighbourhood?device_id=${encode(prefs.deviceId)}&limit=$limit"
+        return get(path, prefs.token)
+    }
+
+    fun districts(): org.json.JSONArray {
+        val path = "/api/v1/districts?device_id=${encode(prefs.deviceId)}"
+        return get(path, prefs.token).optJSONArray("districts") ?: org.json.JSONArray()
+    }
+
+    fun districtAction(action: String, districtId: String?, name: String?, title: String?, body: String?): JSONObject {
+        val payload = JSONObject()
+            .put("device_id", prefs.deviceId)
+            .put("action", action)
+        if (districtId != null) payload.put("district_id", districtId)
+        if (name != null) payload.put("name", name)
+        if (title != null) payload.put("title", title)
+        if (body != null) payload.put("body", body)
+        return post("/api/v1/districts", payload, prefs.token)
+    }
+
     private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
     private fun get(path: String, authToken: String?): JSONObject {
